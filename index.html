@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Link Lock (Enhanced Version)</title>
+  <style>
+    :root { 
+      --card-bg: rgba(255,255,255,0.12); 
+      --radius: 18px; 
+      --weak: #ff4d4d;
+      --medium: #ffa64d;
+      --strong: #33cc33;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: linear-gradient(135deg,#ff7eb3,#ff758c,#feb47b,#86a8e7,#91eae4);
+      background-size: 600% 600%; animation: gradientBG 15s ease infinite;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: #fff; padding: 24px;
+    }
+    @keyframes gradientBG {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .card {
+      width:100%; max-width:800px; background:var(--card-bg); border-radius:var(--radius); padding:28px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25); backdrop-filter:blur(6px);
+    }
+    h1,h2 {margin:0 0 12px;} 
+    p{margin:8px 0 18px;opacity:.95;}
+    label{display:block;margin:12px 0 6px;font-weight:600;}
+    input[type="url"],input[type="password"],input[type="text"],input[type="date"]{
+      width:100%;padding:12px 14px;border-radius:12px;border:none;outline:none;font-size:16px;
+    }
+    .row{display:grid;grid-template-columns:1fr;gap:12px;}
+    @media(min-width:640px){.row{grid-template-columns:1fr 1fr;}}
+    button{
+      margin-top:14px;background:linear-gradient(90deg,#ff6a00,#ee0979);border:none;
+      padding:12px 18px;color:#fff;font-size:16px;border-radius:999px;cursor:pointer;
+      transition:transform .15s ease,box-shadow .15s ease,opacity .2s ease;
+    }
+    button:hover{transform:translateY(-1px) scale(1.02);box-shadow:0 8px 18px rgba(0,0,0,.3);}
+    button:disabled{opacity:0.7;cursor:not-allowed;}
+    .muted{opacity:.9;font-size:14px;} 
+    .out{margin-top:14px;padding:12px 14px;background:rgba(0,0,0,.25);
+      border-radius:12px;word-break:break-all;font-family:ui-monospace,monospace;font-size:14px;}
+    .center{text-align:center;} 
+    .hidden{display:none;} 
+    footer{margin-top:18px;text-align:center;opacity:.9;font-size:14px;}
+    a.button-link{display:inline-block;text-decoration:none;}
+    .hint-text{margin:10px 0;font-style:italic;opacity:.95;}
+    
+    /* নতুন স্টাইলস */
+    .password-strength {
+      margin-top: 8px;
+      height: 6px;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+    .strength-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 12px;
+    }
+    .expiration-section {
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 12px;
+    }
+    .attempt-warning {
+      color: #ff4d4d;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .captcha-container {
+      margin: 15px 0;
+      padding: 15px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .captcha-text {
+      font-size: 24px;
+      letter-spacing: 8px;
+      background: #fff;
+      color: #000;
+      padding: 10px;
+      border-radius: 8px;
+      user-select: none;
+      font-weight: bold;
+    }
+    .short-url-section {
+      margin-top: 16px;
+    }
+    .feature-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    
+    /* নতুন হিস্ট্রি মেনু স্টাইল */
+    .history-menu {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+    .history-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .history-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: rotate(90deg);
+    }
+    .history-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 380px;
+      height: 100vh;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      z-index: 1000;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    }
+    .history-panel.open {
+      right: 0;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .close-history {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .history-item {
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .history-url {
+      font-size: 14px;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+    .history-date {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-bottom: 10px;
+    }
+    .history-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .history-actions button {
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+    .empty-history {
+      text-align: center;
+      opacity: 0.7;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="history-menu">
+    <button class="history-btn" id="historyBtn">⋯</button>
+  </div>
+
+  <div class="history-panel" id="historyPanel">
+    <div class="history-header">
+      <h3>লকড লিংক হিস্ট্রি</h3>
+      <button class="close-history" id="closeHistory">×</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="card" id="create-view">
+    <h1>🔐 Link Lock Generator <span class="feature-badge">Enhanced</span></h1>
+    <p class="muted">একটা লিংক, পাসওয়ার্ড ও ইচ্ছা করলে হিন্ট দিয়ে <b>লকড লিংক</b> বানান।</p>
+
+    <label for="url">লিংক (যেখানে যেতে হবে)</label>
+    <input type="url" id="url" placeholder="https://example.com" />
+
+    <label for="hint">Hint (ঐচ্ছিক)</label>
+    <input type="text" id="hint" placeholder="পাসওয়ার্ড মনে করিয়ে দেওয়ার জন্য হিন্ট" />
+
+    <div class="row">
+      <div>
+        <label for="pw">পাসওয়ার্ড</label>
+        <input type="password" id="pw" placeholder="Enter password" />
+        <div class="password-strength" id="passwordStrength"></div>
+        <div class="strength-labels">
+          <span>দুর্বল</span>
+          <span>মধ্যম</span>
+          <span>শক্তিশালী</span>
+        </div>
+      </div>
+      <div>
+        <label for="pw2">পাসওয়ার্ড নিশ্চিত করুন</label>
+        <input type="password" id="pw2" placeholder="Re-enter password" />
+      </div>
+    </div>
+
+    <div class="expiration-section">
+      <label for="expiration">লিংকের মেয়াদ শেষ হওয়ার তারিখ (ঐচ্ছিক)</label>
+      <input type="date" id="expiration" />
+      <p class="muted">এই তারিখের পরে লিংকটি কাজ করবে না</p>
+    </div>
+
+    <button id="make">Generate Locked Link</button>
+    
+    <div id="output" class="out hidden"></div>
+    
+    <div class="short-url-section hidden" id="shortUrlSection">
+      <button id="shortenBtn">Shorten URL with Bitly</button>
+      <div id="shortUrlOutput" class="out hidden"></div>
+    </div>
+    
+    <div id="copyWrap" class="center hidden">
+      <button id="copyBtn">Copy Locked Link</button>
+      <a id="openBtn" class="button-link" target="_blank"><button>Open Locked Link</button></a>
+    </div>
+
+    <footer>🌈 Enhanced UI with new features | Credit: Hasan Mahmud</footer>
+  </div>
+
+  <div class="card hidden" id="unlock-view">
+    <h2>🔓 Enter Password to Unlock</h2>
+    <div id="showHint" class="hint-text hidden"></div>
+    <p class="muted">এই লিংকটি পাসওয়ার্ড প্রটেক্টেড।</p>
+    
+    <div id="expirationWarning" class="attempt-warning hidden"></div>
+    <div id="attemptWarning" class="attempt-warning hidden"></div>
+    
+    <label for="unlockPw">পাসওয়ার্ড</label>
+    <input type="password" id="unlockPw" placeholder="Enter password" />
+    
+    <div id="captchaContainer" class="captcha-container hidden">
+      <p>ব্রুট ফোর্স আটকানোর জন্য ক্যাপচা পূরণ করুন:</p>
+      <div class="captcha-text" id="captchaText">ABCD</div>
+      <input type="text" id="captchaInput" placeholder="উপরের কোডটি লিখুন" />
+    </div>
+    
+    <button id="unlockBtn">Unlock</button>
+    <div id="unlockMsg" class="out hidden"></div>
+    <footer>🌈 Enhanced UI with new features | Credit: Hasan Mahmud</footer>
+  </div>
+
+<script>
+// Helpers: base64url
+const b64u={enc:(buf)=>{const b64=btoa(String.fromCharCode(...new Uint8Array(buf)));return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},dec:(str)=>{str=str.replace(/-/g,'+').replace(/_/g,'/');const pad=str.length%4?4-(str.length%4):0;str+='='.repeat(pad);const bin=atob(str);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return arr.buffer;}};
+const enc=new TextEncoder(); const dec=new TextDecoder();
+
+// পাসওয়ার্ড শক্তি চেক করার ফাংশন
+function checkPasswordStrength(password) {
+  let strength = 0;
+  if (password.length >= 8) strength++;
+  if (/[A-Z]/.test(password)) strength++;
+  if (/[0-9]/.test(password)) strength++;
+  if (/[^A-Za-z0-9]/.test(password)) strength++;
+  
+  const strengthBar = document.getElementById('passwordStrength');
+  if (password.length === 0) {
+    strengthBar.style.width = '0%';
+    strengthBar.style.backgroundColor = 'transparent';
+  } else if (strength <= 2) {
+    strengthBar.style.width = '33%';
+    strengthBar.style.backgroundColor = 'var(--weak)';
+  } else if (strength === 3) {
+    strengthBar.style.width = '66%';
+    strengthBar.style.backgroundColor = 'var(--medium)';
+  } else {
+    strengthBar.style.width = '100%';
+    strengthBar.style.backgroundColor = 'var(--strong)';
+  }
+}
+
+// ক্যাপচা জেনারেট করার ফাংশন
+function generateCaptcha() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let captcha = '';
+  for (let i = 0; i < 5; i++) {
+    captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return captcha;
+}
+
+// এক্সপায়ারেশন ডেট চেক করার ফাংশন
+function checkExpiration(expirationDate) {
+  if (!expirationDate) return true;
+  const now = new Date();
+  const expDate = new Date(expirationDate);
+  return now <= expDate;
+}
+
+// হিস্ট্রি ম্যানেজমেন্ট ফাংশন
+function saveToHistory(lockedUrl, originalUrl, hint, expiration) {
+  const history = getHistory();
+  const newItem = {
+    id: Date.now(),
+    lockedUrl,
+    originalUrl,
+    hint,
+    expiration,
+    createdAt: new Date().toISOString()
+  };
+  
+  history.unshift(newItem);
+  // সর্বোচ্চ 50টি আইটেম রাখা হবে
+  if (history.length > 50) {
+    history.pop();
+  }
+  
+  localStorage.setItem('linkLockHistory', JSON.stringify(history));
+  return newItem;
+}
+
+function getHistory() {
+  const historyJSON = localStorage.getItem('linkLockHistory');
+  return historyJSON ? JSON.parse(historyJSON) : [];
+}
+
+function deleteFromHistory(id) {
+  let history = getHistory();
+  history = history.filter(item => item.id !== id);
+  localStorage.setItem('linkLockHistory', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const historyList = document.getElementById('historyList');
+  const history = getHistory();
+  
+  if (history.length === 0) {
+    historyList.innerHTML = '<div class="empty-history">কোনো লকড লিংক নেই</div>';
+    return;
+  }
+  
+  historyList.innerHTML = '';
+  history.forEach(item => {
+    const historyItem = document.createElement('div');
+    historyItem.className = 'history-item';
+    
+    const formattedDate = new Date(item.createdAt).toLocaleString('bn-BD');
+    const expirationInfo = item.expiration ? 
+      `<div class="history-date">মেয়াদ শেষ: ${new Date(item.expiration).toLocaleDateString('bn-BD')}</div>` : '';
+    
+    historyItem.innerHTML = `
+      <div class="history-url">${item.originalUrl}</div>
+      <div class="history-date">তৈরির সময়: ${formattedDate}</div>
+      ${expirationInfo}
+      <div class="history-actions">
+        <button onclick="copyToClipboard('${item.lockedUrl}')">কপি</button>
+        <button onclick="window.open('${item.lockedUrl}', '_blank')">খুলুন</button>
+        <button onclick="deleteFromHistory(${item.id})">মুছুন</button>
+      </div>
+    `;
+    
+    historyList.appendChild(historyItem);
+  });
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    alert('লিংক কপি হয়েছে!');
+  });
+}
+
+async function deriveKey(password,salt,iters=100000){
+  const km=await crypto.subtle.importKey("raw",enc.encode(password),{name:"PBKDF2"},false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iters,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+
+async function encryptUrl(url,password,hint,expiration){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(password,salt,100000);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(url));
+  const payload={v:2,i:100000,s:b64u.enc(salt),iv:b64u.enc(iv),c:b64u.enc(ct),h:hint,e:expiration};
+  return b64u.enc(enc.encode(JSON.stringify(payload)));
+}
+
+async function decryptToUrl(blobB64u,password){
+  const jsonBytes=b64u.dec(blobB64u);
+  const payload=JSON.parse(dec.decode(jsonBytes));
+  
+  // এক্সপায়ারেশন ডেট চেক করুন
+  if (payload.e && !checkExpiration(payload.e)) {
+    throw new Error("এই লিংকের মেয়াদ শেষ হয়ে গেছে।");
+  }
+  
+  if(payload.h){
+    document.getElementById('showHint').textContent="💡 Hint: "+payload.h;
+    document.getElementById('showHint').classList.remove('hidden');
+  }
+  
+  const salt=new Uint8Array(b64u.dec(payload.s));
+  const iv=new Uint8Array(b64u.dec(payload.iv));
+  const ct=b64u.dec(payload.c);
+  const iterations=Number(payload.i)||100000;
+  const key=await deriveKey(password,salt,iterations);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
+  return dec.decode(pt);
+}
+
+// UI logic
+const createView=document.getElementById('create-view'); 
+const unlockView=document.getElementById('unlock-view');
+let wrongAttempts = 0;
+let currentCaptcha = '';
+
+function showCreate(){createView.classList.remove('hidden');unlockView.classList.add('hidden');}
+function showUnlock(){unlockView.classList.remove('hidden');createView.classList.add('hidden');}
+const params=new URLSearchParams(location.hash.replace(/^#/,''));const lockData=params.get('lock');if(lockData){showUnlock();}else{showCreate();}
+
+// হিস্ট্রি প্যানেল কন্ট্রোল
+document.getElementById('historyBtn').addEventListener('click', () => {
+  document.getElementById('historyPanel').classList.add('open');
+  renderHistory();
+});
+
+document.getElementById('closeHistory').addEventListener('click', () => {
+  document.getElementById('historyPanel').classList.remove('open');
+});
+
+// পাসওয়ার্ড শক্তি মনিটরিং
+document.getElementById('pw').addEventListener('input', function() {
+  checkPasswordStrength(this.value);
+});
+
+// Create flow
+document.getElementById('make')?.addEventListener('click',async()=>{
+  const url=document.getElementById('url').value.trim();
+  const hint=document.getElementById('hint').value.trim();
+  const p1=document.getElementById('pw').value;
+  const p2=document.getElementById('pw2').value;
+  const expiration=document.getElementById('expiration').value;
+  const out=document.getElementById('output');
+  const copyWrap=document.getElementById('copyWrap');
+  const openBtn=document.getElementById('openBtn');
+  const copyBtn=document.getElementById('copyBtn');
+  const shortUrlSection = document.getElementById('shortUrlSection');
+  out.classList.add('hidden');copyWrap.classList.add('hidden');shortUrlSection.classList.add('hidden');
+
+  if(!url||!p1||!p2){out.textContent="⚠️ সব ঘর পূরণ করুন।";out.classList.remove('hidden');return;}
+  if(p1!==p2){out.textContent="❌ পাসওয়ার্ড মেলেনি।";out.classList.remove('hidden');return;}
+
+  try{
+    const blob=await encryptUrl(url,p1,hint,expiration||null);
+    const fullUrl=location.origin+location.pathname+"#lock="+blob;
+    out.textContent=fullUrl;out.classList.remove('hidden');
+    copyWrap.classList.remove('hidden');
+    shortUrlSection.classList.remove('hidden');
+    openBtn.href=fullUrl;
+    
+    // হিস্ট্রিতে সেভ করুন
+    saveToHistory(fullUrl, url, hint, expiration);
+    
+    copyBtn.onclick=()=>{
+      navigator.clipboard.writeText(fullUrl);
+      copyBtn.textContent="✅ Copied!";
+      setTimeout(()=>copyBtn.textContent="Copy Locked Link",2000);
+    };
+  }catch(e){out.textContent="❌ Error: "+e.message;out.classList.remove('hidden');}
+});
+
+// শর্ট URL বাটন
+document.getElementById('shortenBtn')?.addEventListener('click', async function() {
+  const longUrl = document.getElementById('output').textContent;
+  const shortUrlOutput = document.getElementById('shortUrlOutput');
+  
+  this.textContent = "Shortening...";
+  this.disabled = true;
+  
+  try {
+    // এখানে আপনার Bitly API কী ব্যবহার করুন
+    const response = await fetch('https://api-ssl.bitly.com/v4/shorten', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer d19bc2501ae87440a4c4ca57f3d9976507f40d4b', // আপনার Bitly access token
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ long_url: longUrl })
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      shortUrlOutput.textContent = data.link;
+      shortUrlOutput.classList.remove('hidden');
+      
+      // কপি বাটন এড করুন
+      const copyShortBtn = document.createElement('button');
+      copyShortBtn.textContent = 'Copy Short URL';
+      copyShortBtn.onclick = () => {
+        navigator.clipboard.writeText(data.link);
+        copyShortBtn.textContent = '✅ Copied!';
+        setTimeout(() => copyShortBtn.textContent = 'Copy Short URL', 2000);
+      };
+      shortUrlOutput.appendChild(copyShortBtn);
+    } else {
+      throw new Error('Shortening failed');
+    }
+  } catch (error) {
+    shortUrlOutput.textContent = '❌ Short URL creation failed. Using long URL.';
+    shortUrlOutput.classList.remove('hidden');
+  }
+  
+  this.textContent = "Shorten URL with Bitly";
+  this.disabled = false;
+});
+
+// Unlock flow
+document.getElementById('unlockBtn')?.addEventListener('click',async()=>{
+  const pw=document.getElementById('unlockPw').value;
+  const msg=document.getElementById('unlockMsg');
+  const attemptWarning = document.getElementById('attemptWarning');
+  const captchaContainer = document.getElementById('captchaContainer');
+  const captchaInput = document.getElementById('captchaInput');
+  msg.classList.add('hidden');
+  
+  // ব্রুট ফোর্স প্রোটেকশন
+  if (wrongAttempts >= 3) {
+    if (captchaContainer.classList.contains('hidden')) {
+      currentCaptcha = generateCaptcha();
+      document.getElementById('captchaText').textContent = currentCaptcha;
+      captchaContainer.classList.remove('hidden');
+      attemptWarning.textContent = `আপনি ${wrongAttempts} বার ভুল পাসওয়ার্ড দিয়েছেন। ক্যাপচা পূরণ করুন।`;
+      attemptWarning.classList.remove('hidden');
+      return;
+    }
+    
+    if (captchaInput.value !== currentCaptcha) {
+      msg.textContent = "❌ ক্যাপচা ভুল হয়েছে। আবার চেষ্টা করুন।";
+      msg.classList.remove('hidden');
+      return;
+    }
+  }
+  
+  try{
+    if(!pw) throw new Error("পাসওয়ার্ড লিখুন।");
+    
+    // এক্সপায়ারেশন ডেট চেক
+    const jsonBytes = b64u.dec(lockData);
+    const payload = JSON.parse(dec.decode(jsonBytes));
+    if (payload.e && !checkExpiration(payload.e)) {
+      document.getElementById('expirationWarning').textContent = "⚠️ এই লিংকের মেয়াদ শেষ হয়ে গেছে।";
+      document.getElementById('expirationWarning').classList.remove('hidden');
+      return;
+    }
+    
+    const url=await decryptToUrl(lockData,pw);
+    wrongAttempts = 0; // রিসেট Attempts
+    location.href=url;
+  }catch(e){
+    wrongAttempts++;
+    if (wrongAttempts >= 3) {
+      attemptWarning.textContent = `আপনি ${wrongAttempts} বার ভুল পাসওয়ার্ড দিয়েছেন। ক্যাপচা পূরণ করুন।`;
+      attemptWarning.classList.remove('hidden');
+    }
+    msg.textContent="❌ Wrong password or link expired. "+e.message;
+    msg.classList.remove('hidden');
+  }
+});
+
+// পেজ লোড হলে এক্সপায়ারেশন ডেট চেক
+if (lockData) {
+  try {
+    const jsonBytes = b64u.dec(lockData);
+    const payload = JSON.parse(dec.decode(jsonBytes));
+    if (payload.e && !checkExpiration(payload.e)) {
+      document.getElementById('expirationWarning').textContent = "⚠️ এই লিংকের মেয়াদ শেষ হয়ে গেছে।";
+      document.getElementById('expirationWarning').classList.remove('hidden');
+    }
+  } catch (e) {
+    console.error("Expiration check failed:", e);
+  }
+}
+</script>
+</body>
+</html>
