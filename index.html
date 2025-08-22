@@ -192,9 +192,43 @@
       opacity: 0.7;
       padding: 20px;
     }
+    
+    /* Ad container styles */
+    .ad-container {
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .ad-label {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 5px;
+    }
   </style>
+  
+  <!-- Adsterra Popunder Ad Code -->
+  <script type='text/javascript' src='//pl27482281.profitableratecpm.com/8f/7a/dd/8f7addf8bc6cebf7216077e7dd39000c.js'></script>
 </head>
 <body>
+  <!-- Adsterra Banner Ad -->
+  <div class="ad-container">
+    <div>
+      <div class="ad-label">Advertisement</div>
+      <script type="text/javascript">
+        atOptions = {
+          'key' : 'ed62e2790cc1b3672e2679df0f6ceb71',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" src="//www.highperformanceformat.com/ed62e2790cc1b3672e2679df0f6ceb71/invoke.js"></script>
+    </div>
+  </div>
+
   <div class="history-menu">
     <button class="history-btn" id="historyBtn">⋯</button>
   </div>
@@ -254,6 +288,23 @@
       <a id="openBtn" class="button-link" target="_blank"><button>Open Locked Link</button></a>
     </div>
 
+    <!-- Ad Container inside card -->
+    <div class="ad-container">
+      <div>
+        <div class="ad-label">Advertisement</div>
+        <script type="text/javascript">
+          atOptions = {
+            'key' : 'ed62e2790cc1b3672e2679df0f6ceb71',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/ed62e2790cc1b3672e2679df0f6ceb71/invoke.js"></script>
+      </div>
+    </div>
+
     <footer>🌈 Enhanced UI with new features | Credit: Hasan Mahmud</footer>
   </div>
 
@@ -276,7 +327,42 @@
     
     <button id="unlockBtn">Unlock</button>
     <div id="unlockMsg" class="out hidden"></div>
+    
+    <!-- Ad Container inside unlock view -->
+    <div class="ad-container">
+      <div>
+        <div class="ad-label">Advertisement</div>
+        <script type="text/javascript">
+          atOptions = {
+            'key' : 'ed62e2790cc1b3672e2679df0f6ceb71',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/ed62e2790cc1b3672e2679df0f6ceb71/invoke.js"></script>
+      </div>
+    </div>
+    
     <footer>🌈 Enhanced UI with new features | Credit: Hasan Mahmud</footer>
+  </div>
+
+  <!-- Bottom Ad Container -->
+  <div class="ad-container">
+    <div>
+      <div class="ad-label">Advertisement</div>
+      <script type="text/javascript">
+        atOptions = {
+          'key' : 'ed62e2790cc1b3672e2679df0f6ceb71',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" src="//www.highperformanceformat.com/ed62e2790cc1b3672e2679df0f6ceb71/invoke.js"></script>
+    </div>
   </div>
 
 <script>
@@ -383,8 +469,8 @@ function renderHistory() {
       <div class="history-date">তৈরির সময়: ${formattedDate}</div>
       ${expirationInfo}
       <div class="history-actions">
-        <button onclick="copyToClipboard('${item.lockedUrl}')">কপি</button>
-        <button onclick="window.open('${item.lockedUrl}', '_blank')">খুলুন</button>
+        <button onclick="copyToClipboard('${item.lockedUrl.replace(/'/g, "\\'")}')">কপি</button>
+        <button onclick="window.open('${item.lockedUrl.replace(/'/g, "\\'")}', '_blank')">খুলুন</button>
         <button onclick="deleteFromHistory(${item.id})">মুছুন</button>
       </div>
     `;
